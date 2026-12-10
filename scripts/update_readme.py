@@ -23,7 +23,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-HANDLE = "rladydgnj"
+HANDLE = "poongbit"  # solved.ac 사용자명 (백준 아이디와 별개)
 API = os.environ.get("SOLVEDAC_API", "https://solved.ac/api/v4").rstrip("/")
 CLIENT_ID = os.environ.get("SOLVEDAC_CLIENT_ID", "").strip()
 CLIENT_SECRET = os.environ.get("SOLVEDAC_CLIENT_SECRET", "").strip()
