@@ -1,0 +1,44 @@
+name: Update solved.ac Stats
+
+on:
+  push:
+    branches: [main]        # BaekjoonHub가 풀이를 올릴 때
+    paths-ignore:
+      - README.md
+  schedule:
+    - cron: '17 21 * * *'   # 매일 06:17 KST (solved.ac 반영이 늦은 풀이를 따라잡는다)
+  workflow_dispatch:        # 수동 실행
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-readme
+  cancel-in-progress: false
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Update stats block in README
+        env:
+          # 저장소 Settings → Secrets and variables → Actions 에 등록한 값
+          SOLVEDAC_CLIENT_ID: ${{ secrets.SOLVEDAC_CLIENT_ID }}
+          SOLVEDAC_CLIENT_SECRET: ${{ secrets.SOLVEDAC_CLIENT_SECRET }}
+        run: python3 scripts/update_readme.py
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: solved.ac 통계 갱신" -- README.md
+          # 그사이 올라온 커밋을 지우지 않도록 force 대신 rebase 후 push
+          git pull --rebase origin main
+          git push origin HEAD:main
